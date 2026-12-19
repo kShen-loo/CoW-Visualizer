@@ -17,7 +17,10 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      # Always the latest main: a re-run would otherwise start from its old commit and fail to push
       - uses: actions/checkout@v7
+        with:
+          ref: main
       - run: node collect.js
       - run: |
           git config user.name "github-actions[bot]"
