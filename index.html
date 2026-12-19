@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wraeclast war replay</title>
+<meta name="claude:search" content="A war map and replay for the Conquerors of Wraeclast castle war in Path of Exile 2, for softcore trade, hardcore, SSF and hardcore SSF leagues. Shows who holds every castle as an animated conquest map where captures burn across the land, or as a node network, with a timeline to replay captures, faction standings, a territory chart, castle details with neighbours and holders, search and a capture feed. Like a live territory tracker or war-front timelapse.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1d1b19;--panel:#272421;--panel2:#302c28;--line:#3b3631;--ink:#efe7da;--dim:#a99f91;--E:#5b9bd5;--M:#e2b04f;--K:#d9553f;--unk:#4a453f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.band{padding-inline:max(4vw,16px,env(safe-area-inset-left,0px));max-width:1440px;margin-inline:auto}
+header{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;padding-block:24px 18px}
+h1{font:700 clamp(30px,4vw,46px)/1.05 Cinzel,Georgia,serif;margin:0}
+header p{margin:6px 0 0;color:var(--dim);max-width:62ch}
+#lgbox{display:grid;gap:6px;justify-items:end;text-align:right}
+#lgbox label{color:var(--dim);font-size:14px}
+select,input[type=search]{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:8px;background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+select{font-weight:700;min-width:200px}
+#status{color:var(--dim);font-size:14px}
+main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:28px;padding-bottom:28px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#lgbox{justify-items:start;text-align:left}}
+#views{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+#vh{margin:0 0 0 6px;color:var(--dim);font-size:14px;flex:1 1 220px}
+#mapbox{background:var(--panel);border-radius:14px;padding:8px;position:relative}
+#map{display:block;width:100%;height:auto;position:relative}
+#gl{position:absolute;left:8px;top:8px;width:calc(100% - 16px);height:calc(100% - 16px)}#gl:not(.on){display:none}
+.c{fill:transparent;cursor:pointer}.c:focus{outline:none}.c:focus-visible{stroke:var(--ink);stroke-width:.16}
+#msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);text-align:center;padding:24px}
+#msg:empty{display:none}
+.e{stroke:#4a443d;stroke-width:.07}.e.f{stroke:var(--ink);stroke-width:.12;stroke-dasharray:.25 .17;opacity:.7}
+.n{stroke:var(--panel);stroke-width:.07;cursor:pointer}.n:focus{outline:none}.n:focus-visible,.n.sel{stroke:var(--ink);stroke-width:.16}
+#map.net .c,#map:not(.net) :is(.e,.n,.rg){display:none}
+.rg{fill:none;stroke-width:.1;pointer-events:none}
+.fl{font:700 1.5px Cinzel,Georgia,serif;text-anchor:middle;opacity:.5;paint-order:stroke;stroke:var(--panel);stroke-width:.3;pointer-events:none}
+#map:not(.net) .fl{fill:var(--ink)!important;opacity:.85}
+#sl{font:600 .8px "Source Sans 3",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:.25;pointer-events:none}
+#ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 4px 4px}
+#time{flex:1 1 100%;order:-1;height:44px;accent-color:var(--ink);font-size:16px}
+#when{flex:1 1 200px;text-align:right}
+#when b{display:block;font:700 20px/1.2 Cinzel,Georgia,serif}#when span{color:var(--dim);font-size:14px}
+#spd{display:flex;flex-wrap:wrap;gap:6px;padding:4px}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--dim)}
+button[aria-pressed=true]{background:#4a443d;border-color:var(--ink)}
+#play{background:var(--ink);color:var(--bg);border:0;min-width:92px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+aside{display:grid;gap:26px;align-content:start}
+h2{font:600 15px/1.2 "Source Sans 3",sans-serif;color:var(--dim);margin:0 0 10px}
+h3{font:600 15px/1.2 "Source Sans 3",sans-serif;color:var(--dim);margin:18px 0 8px}
+#share{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line);margin-bottom:14px}
+#share i{display:block;height:100%}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}
+.row .nm{font-weight:700}
+.row b{font:700 26px/1 Cinzel,Georgia,serif}
+.sub{grid-column:1/-1;color:var(--dim);font-size:14px}
+.up{color:var(--ink);font-weight:600}
+#chart{display:block;width:100%;height:140px;touch-action:none;cursor:ew-resize}
+#chart text{fill:var(--dim);font-size:13px}
+#ph{stroke:var(--ink);stroke-width:2}
+#card{background:var(--panel);border-radius:14px;padding:18px}
+#ct{font:700 24px/1.1 Cinzel,Georgia,serif;color:var(--ink);margin:0;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.tag{font:600 13px/1.6 "Source Sans 3",sans-serif;border:1px solid currentColor;border-radius:999px;padding:0 9px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:14px 0 0}
+dt{color:var(--dim)}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.meter{display:inline-block;width:80px;height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-right:8px;vertical-align:middle}.meter i{display:block;height:100%;background:var(--ink)}
+ul,ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.li{width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:6px 8px;font-weight:400;min-height:44px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}
+.li:hover{background:var(--panel2)}
+.li small{color:var(--dim);font-size:13px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.grow{flex:1 1 auto}
+#hist li{display:flex;flex-wrap:wrap;gap:2px 10px;padding:4px 8px;font-size:15px}#hist small{color:var(--dim);font-size:13px;flex-basis:100%}
+#find{display:grid;gap:6px}
+#qr:empty{display:none}
+#log{margin-top:22px}
+.muted{color:var(--dim)}
+footer{color:var(--dim);font-size:14px;padding-bottom:28px;display:grid;gap:4px}
+footer p{margin:0;max-width:90ch}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div>
+    <h1>Wraeclast war replay</h1>
+    <p>Who holds every castle in the Conquerors of Wraeclast war, and how the front moved. Drag the timeline or press play to replay captures.</p>
+  </div>
+  <div id="lgbox">
+    <label for="league">League</label>
+    <select id="league"><option value="sc">Softcore trade</option><option value="hc">Hardcore</option><option value="ssf">Solo self-found</option><option value="hcssf">Hardcore SSF</option></select>
+    <div id="status">Loading…</div>
+  </div>
+</header>
+<main class="band">
+  <section>
+    <div id="views" role="group" aria-label="Map view"><button data-m="con">Conquest</button><button data-m="net">Network</button><p id="vh"></p></div>
+    <div id="mapbox">
+      <canvas id="gl" aria-hidden="true"></canvas>
+      <svg id="map" role="img" aria-label="Castle map coloured by faction"><g id="cg"></g><g id="eg"></g><g id="ng"></g><g id="rg"></g><g id="lg"></g><text id="sl"></text></svg>
+      <div id="msg">Loading the war map…</div>
+    </div>
+    <div id="ctl">
+      <button id="play" aria-pressed="false">Play</button>
+      <button id="back">−1 day</button>
+      <input id="time" type="range" step="15" aria-label="Time">
+      <button id="fwd">+1 day</button>
+      <div id="when"><b id="tnow"></b><span id="tsub"></span></div>
+    </div>
+    <div id="spd" role="group" aria-label="Playback speed"></div>
+    <section id="log"><h2>Latest captures</h2><ol id="feed"></ol></section>
+  </section>
+  <aside>
+    <section><h2>Standings</h2><div id="share"></div><div id="stand"></div></section>
+    <section id="find"><h2><label for="q">Find a castle</label></h2><input id="q" type="search" placeholder="Castle number or account" autocomplete="off"><ul id="qr"></ul></section>
+    <section id="card"></section>
+    <section><h2>Castles held over time</h2><svg id="chart" aria-label="Castles held by each faction over time; click to jump"></svg></section>
+  </aside>
+</main>
+<footer class="band">
+  <p>Data from Grinding Gear Games' public castle API, collected every 15 minutes. Not affiliated with Grinding Gear Games.</p>
+  <p>Holders come from each castle's last capture time; castles with no holder on record yet are left off the map. Anyone who held a castle before collecting began and lost it is not on record. Commanders and strength are known from the first collection onward; earlier times show the first recorded values. Unclaimed castles are not in the API, so they are not drawn. The API does not say where an attack came from, so Conquest spreads each capture from the new holder's nearest castle.</p>
+  <p>Space plays or pauses, arrow keys step one hour.</p>
+</footer>
+<script>
+{
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const FN=['Ezomyte','Maraketh','Karui','Other','Not on record'],FC=['var(--E)','var(--M)','var(--K)','var(--dim)','var(--unk)'],UNK=4;
+// spacing = a castle's average distance to its three nearest castles
+const CFG={r:5,seg:64,u:.9,front:.13,lo:.2,hi:1};
+const SP=[[60,'1 h/s'],[360,'6 h/s'],[1440,'1 day/s'],[4320,'3 days/s']];
+const VH={con:'Captures burn across the land from the new holder’s nearest castle. Allied ground melts together; stronger castles send a bigger shockwave, and brighter ground is stronger.',net:'Castles and their links, sized by commanders. Dashed links cross a front.'};
+
+let D=null,G=[],N=0,nb=[],ten=[],sm=[],ev=[],RT=[],T0=0,T1=0,t=0;
+let league='sc',mode='con',sel=-1,spd=1440,playing=false,last=0,shown=-1,feedKey=-1,cw=0,ph=null,loadNo=0,boot={};
+let nodes=[],cells=[],rings=[],edges=[],flab=[];
+
+const fmt=m=>new Date(m*6e4).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const fmtD=m=>new Date(m*6e4).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const dur=m=>{m=Math.max(0,Math.round(m));return m<60?m+' min':m<1440?Math.floor(m/60)+' h '+(m%60)+' min':Math.floor(m/1440)+' d '+Math.floor(m%1440/60)+' h'};
+const num=v=>v.toLocaleString('en-GB');
+const nowMin=()=>Date.now()/6e4;
+
+// state of castle i at minute tt: [faction, account, held since, commanders, strength, tenure index]
+const at=(i,tt)=>{const T=ten[i],S=sm[i];let k=-1;while(k+1<T.length&&T[k+1][0]<=tt)k++;let s=S[0];for(const x of S){if(x[0]<=tt)s=x;else break}
+  return k<0?[UNK,-1,null,s?s[1]:0,s?s[2]/1000:0,-1]:[T[k][1],T[k][2],T[k][0],s?s[1]:0,s?s[2]/1000:0,k]};
+
+// a castle's ground: disc of radius RT[i] cut halfway to every neighbour; click and keyboard target under the painted map
+const cell=i=>{const x=G[i][1],y=G[i][2],n=CFG.seg;let P=[];for(let k=0;k<n;k++){const a=k/n*2*Math.PI;P.push([x+RT[i]*Math.cos(a),y+RT[i]*Math.sin(a)])}
+  for(let j=0;j<N&&P.length;j++){if(j==i)continue;const X=G[j][1],Y=G[j][2],nx=X-x,ny=Y-y,c=(X*X+Y*Y-x*x-y*y)/2,fn=p=>nx*p[0]+ny*p[1]-c,Q=[];
+    P.forEach((A,k)=>{const B=P[(k+1)%P.length],fa=fn(A),fb=fn(B);if(fa<=0)Q.push(A);if(fa<=0!=fb<=0){const u=fa/(fa-fb);Q.push([A[0]+u*(B[0]-A[0]),A[1]+u*(B[1]-A[1])])}});
+    P=Q}
+  return P};
+const pt=p=>p[0].toFixed(2)+','+p[1].toFixed(2);
+const cpath=P=>P.length?'M'+P.map(pt).join('L')+'Z':'';
+const el=(tag,at,par)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);par.appendChild(e);return e};
+const pressKey=(e,f)=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();f()}};
+
+// Conquest view: every castle's ground drawn per pixel, so a capture can burn across it.
+// Burns last a fixed time on screen and always end on the exact state at t, so scrubbing either way stays correct.
+const BURN=1100,WAVES=16,still=matchMedia('(prefers-reduced-motion:reduce)'),cv=$('gl');
+let gl=null,U={},vis=[],raf=0;
+const FS=`#version 300 es
+precision highp float;precision highp sampler2D;
+uniform sampler2D D; // per castle: [x,y,reach,strength] [from,to,progress,-] [origin x,y]
+uniform int N,sel,nw;uniform vec4 vb,W[${WAVES}];uniform vec2 res,shade;uniform float front;uniform vec3 pal[5],panel,ink;
+out vec4 o;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fbm(vec2 p){return(vn(p)*8.+vn(p*2.03+7.)*4.+vn(p*4.1+3.)*2.+vn(p*8.2+11.))/15.;}
+vec4 cs(int k,int r){return texelFetch(D,ivec2(k,r),0);}
+// who holds castle k's ground at p; s = how far behind the burning edge p is (negative: not reached yet), g = burn progress
+int who(int k,vec2 p,float n,out float s,out float g){
+  vec4 b=cs(k,1);s=99.;g=b.z;if(g>=1.)return int(b.y);
+  vec4 c=cs(k,0);vec2 O=cs(k,2).xy;float L=distance(O,c.xy);
+  s=mix(L-min(c.z,L*.5)-.9,L+c.z+.9,g)-distance(p,O)-(n-.5)*1.8;return int(s>0.?b.y:b.x);}
+void main(){
+  vec2 p=vb.xy+vec2(gl_FragCoord.x,res.y-gl_FragCoord.y)/res*vb.zw;float px=vb.z/res.x,light=0.;
+  for(int i=0;i<nw;i++){vec2 v=p-W[i].xy;float d=length(v),u=(d-W[i].z*(2.+4.*W[i].w))/.4,a=exp(-u*u)*(1.-W[i].z)*(.35+.65*W[i].w);p-=v/max(d,.01)*a*.35;light+=a;}
+  float n=fbm(p*1.3);vec2 q=p+(vec2(fbm(p*.9+20.),fbm(p*.9+50.))-.5)*.9;
+  ivec3 I=ivec3(0);vec3 d=vec3(1e9);
+  for(int i=0;i<N;i++){vec2 v=q-cs(i,0).xy;float e=dot(v,v);
+    if(e<d.x){d=vec3(e,d.xy);I=ivec3(i,I.xy);}else if(e<d.y){d=vec3(d.x,e,d.y);I=ivec3(I.x,i,I.y);}else if(e<d.z){d.z=e;I.z=i;}}
+  vec4 A=cs(I.x,0);float s,g,edge=A.z-sqrt(d.x),fd=9.,coast=edge,rim=edge,str=A.w,ws=1.;int f=who(I.x,q,n,s,g);
+  for(int k=1;k<3&&k<N;k++){vec4 B=cs(I[k],0);float s2,g2,b=(d[k]-d.x)/(2.*distance(A.xy,B.xy));int f2=who(I[k],q,n,s2,g2);rim=min(rim,b);
+    if(f2==f){float w=1.-smoothstep(0.,1.1,b);str+=B.w*w;ws+=w;}else if(f2==4)coast=min(coast,b);else fd=min(fd,b);}
+  vec3 C=pal[f],col=mix(panel,C,mix(shade.x,shade.y,str/ws))*(.84+.32*n);
+  col=mix(col,C,.45*exp(-min(fd,coast)*2.6));
+  float al=f==4?0.:smoothstep(0.,px*1.5,coast);
+  col=mix(col,ink,1.-smoothstep(front*.5-px*.5,front*.5+px*.5,fd));
+  float fade=1.-smoothstep(.75,1.,g);
+  if(g<1.){vec3 hot=mix(pal[int(cs(I.x,1).y)],vec3(1.,.93,.8),.6);float in1=smoothstep(0.,px*1.5,edge);
+    col*=1.-.8*fade*step(s,0.)*exp(min(s,0.)*2.2);
+    col+=hot*fade*step(0.,s)*exp(-max(s,0.)*1.5)*.55;
+    float em=fade*in1*exp(-abs(s)*11.);col=mix(col,hot*1.25,em);al=max(al,em);}
+  if(I.x==sel&&f!=4)col=mix(col,ink,1.-smoothstep(.17,.17+px,rim));
+  light=min(light,1.);o=vec4(min(col*(1.+light*.7),1.)*al+ink*light*.16*(1.-al),max(al,light*.16));
+}`;
+const rgb=v=>{const c=getComputedStyle(document.documentElement).getPropertyValue(v).trim();return[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255)};
+const initGL=()=>{
+  const g=cv.getContext('webgl2',{antialias:false});if(!g)return null;
+  const pr=g.createProgram();
+  for(const [ty,src] of [[g.VERTEX_SHADER,'#version 300 es\nvoid main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0,1);}'],[g.FRAGMENT_SHADER,FS]]){const sh=g.createShader(ty);g.shaderSource(sh,src);g.compileShader(sh);g.attachShader(pr,sh);if(!g.getShaderParameter(sh,g.COMPILE_STATUS))console.error(g.getShaderInfoLog(sh))}
+  g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))return null;
+  g.useProgram(pr);U={};for(const k of ['N','sel','nw','vb','W','res','shade','front','pal','panel','ink'])U[k]=g.getUniformLocation(pr,k);
+  g.bindTexture(g.TEXTURE_2D,g.createTexture());for(const k of [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(g.TEXTURE_2D,k,g.NEAREST);
+  g.uniform3fv(U.pal,['--E','--M','--K','--dim','--unk'].flatMap(rgb));g.uniform3fv(U.panel,rgb('--panel'));g.uniform3fv(U.ink,rgb('--ink'));
+  g.uniform2f(U.shade,CFG.lo,CFG.hi);g.uniform1f(U.front,CFG.front);
+  return g};
+const ask=()=>{raf||=requestAnimationFrame(paint)};
+const paint=()=>{
+  raf=0;if(mode!='con'||!gl||vis.length!=N||!cv.clientWidth)return;
+  const now=performance.now(),k=Math.min(devicePixelRatio||1,2),w=Math.round(cv.clientWidth*k),h=Math.round(cv.clientHeight*k),a=new Float32Array(N*12),waves=[];let busy=false;
+  if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}
+  vis.forEach((v,i)=>{const u=Math.min(1,(now-v.start)/BURN);if(u<1){busy=true;waves.push([G[i][1],G[i][2],u,v.str])}
+    a.set([G[i][1],G[i][2],RT[i],v.str],i*4);a.set([v.from,v.to,u,0],(N+i)*4);a.set([v.ox,v.oy],(2*N+i)*4)});
+  waves.sort((x,y)=>x[2]-y[2]).length=Math.min(waves.length,WAVES);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,N,3,0,gl.RGBA,gl.FLOAT,a);
+  const b=$('map').viewBox.baseVal;gl.uniform4f(U.vb,b.x,b.y,b.width,b.height);gl.uniform2f(U.res,w,h);gl.uniform1i(U.N,N);gl.uniform1i(U.sel,sel);
+  gl.uniform1i(U.nw,waves.length);if(waves.length)gl.uniform4fv(U.W,waves.flat());
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  if(busy)ask()};
+// compare castle states with what is on screen and light a burn wherever one changed
+const burn=S=>{
+  const now=performance.now(),fresh=vis.length!=N;
+  vis=S.map((s,i)=>{const v=fresh?null:vis[i];if(v&&v.k==s[5]){v.str=s[4];return v}
+    let o=i,bd=1e9;if(s[0]!=UNK)S.forEach((z,j)=>{const d=(G[j][1]-G[i][1])**2+(G[j][2]-G[i][2])**2;if(j!=i&&z[0]==s[0]&&d<bd){bd=d;o=j}});
+    return{k:s[5],from:!v?s[0]:(now-v.start)/BURN<.5?v.from:v.to,to:s[0],start:v&&!still.matches?now:-1e9,ox:G[o][1],oy:G[o][2],str:s[4]}});
+  ask()};
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null});
+cv.addEventListener('webglcontextrestored',()=>{gl=initGL();ask()});
+new ResizeObserver(ask).observe(cv);
+
+const build=()=>{
+  vis=[];
+  const keys=Object.keys(D.castles).map(Number).sort((a,b)=>a-b),pos=new Map(keys.map((k,i)=>[k,i]));
+  G=keys.map(k=>[k,+D.castles[k][0],+D.castles[k][1]]);N=G.length;
+  nb=keys.map(k=>(D.castles[k][2]||[]).map(j=>pos.get(+j)).filter(j=>j!==undefined));
+  const fm=D.factions.map(n=>{const j=FN.indexOf(n);return j<0||j>2?3:j});
+  ten=keys.map(k=>(D.tenures[k]||[]).map(([a,f,c])=>[a,fm[f],c]));
+  sm=keys.map(k=>D.samples[k]||[]);
+  ev=[];ten.forEach((T,i)=>T.forEach((r,j)=>ev.push([r[0],i,j?T[j-1][1]:UNK,r[1],r[2]])));ev.sort((a,b)=>a[0]-b[0]);
+  T1=D.last;T0=Math.floor(Math.min(D.first,ev.length?ev[0][0]:D.first)/60)*60;if(T1-T0<60)T0=T1-60;
+
+  const SPC=G.map(g=>{const d=G.filter(h=>h!==g).map(h=>Math.hypot(h[1]-g[1],h[2]-g[2])).sort((a,b)=>a-b).slice(0,3);return d.length?d.reduce((a,b)=>a+b)/d.length:CFG.r});
+  RT=SPC.map(v=>Math.min(CFG.r,v*CFG.u));
+  const xs=G.map(g=>g[1]),ys=G.map(g=>g[2]),pad=CFG.r+.4,w=Math.max(54,Math.max(...xs)-Math.min(...xs)+2*pad),h=Math.max(32,Math.max(...ys)-Math.min(...ys)+2*pad),x0=(Math.max(...xs)+Math.min(...xs)-w)/2,y0=(Math.max(...ys)+Math.min(...ys)-h)/2;
+  const map=$('map');map.setAttribute('viewBox',`${x0} ${y0} ${w} ${h}`);map.style.aspectRatio=w+'/'+h;
+  for(const g of ['cg','eg','ng','rg','lg'])$(g).textContent='';
+  edges=[];G.forEach((g,p)=>nb[p].forEach(q=>{if(p<q)edges.push([p,q,el('line',{class:'e',x1:g[1],y1:g[2],x2:G[q][1],y2:G[q][2]},$('eg'))])}));
+  const pick=(e,i,lab)=>{e.setAttribute('tabindex',0);e.setAttribute('role','button');e.setAttribute('aria-label',lab);e.onclick=()=>select(i);e.onkeydown=k=>pressKey(k,()=>select(i))};
+  cells=G.map((g,i)=>{const c=el('path',{class:'c',d:cpath(cell(i))},$('cg'));pick(c,i,'Castle '+g[0]);return c});
+  nodes=G.map((g,i)=>{const n=el('circle',{class:'n',cx:g[1],cy:g[2],r:.4},$('ng'));pick(n,i,'Castle '+g[0]);return n});
+  rings=G.map(g=>el('circle',{class:'rg',cx:g[1],cy:g[2],r:.6},$('rg')));
+  flab=[0,1,2].map(f=>{const e=el('text',{class:'fl'},$('lg'));e.textContent=FN[f];e.style.fill=FC[f];return e});
+
+  const tm=$('time');tm.min=T0;tm.max=T1;
+  t=Number.isFinite(boot.t)&&boot.t>=T0&&boot.t<=T1?boot.t:T1;
+  const bi=G.findIndex(g=>g[0]===boot.sel);
+  if(bi>=0)sel=bi;else{sel=-1;let best=-1;for(let i=0;i<N;i++){const c=at(i,T1)[3];if(c>best){best=c;sel=i}}}
+  boot={};
+  $('msg').textContent='';feedKey=-1;
+  const ago=nowMin()-Date.parse(D.updated)/6e4;
+  $('status').textContent='Game update '+fmt(Date.parse(D.updated)/6e4)+' ('+dur(ago)+' ago)';
+  drawChart();
+};
+
+const view=()=>{
+  const tt=t,S=G.map((_,i)=>at(i,tt)),cnt=[0,0,0,0,0],tot=[0,0,0,0,0];let mx=1;
+  S.forEach(s=>{cnt[s[0]]++;tot[s[0]]+=s[3];mx=Math.max(mx,s[3])});
+  for(let i=0;i<N;i++){
+    const [f,,since,c]=S[i],n=nodes[i],r=rings[i],age=since==null?1e9:tt-since;
+    n.style.display=f==UNK?'none':'';n.style.fill=FC[f];n.setAttribute('r',(.3+.6*Math.sqrt(c/mx)).toFixed(3));n.classList.toggle('sel',i==sel);
+    if(age<360){r.style.stroke=FC[f];r.setAttribute('r',(.6+age/360*1.2).toFixed(2));r.style.opacity=(1-age/360).toFixed(2)}else r.style.opacity=0;
+  }
+  if(mode=='net')for(const [p,q,e] of edges){const a=S[p][0],b=S[q][0];e.style.display=a==UNK||b==UNK?'none':'';e.classList.toggle('f',a!=b)}
+  else{S.forEach((s,i)=>cells[i].style.display=s[0]==UNK?'none':'');burn(S)}
+  // name each faction on its largest connected piece
+  const seen=new Uint8Array(N),best=[[],[],[]];
+  for(let i=0;i<N;i++){if(seen[i])continue;const f=S[i][0],part=[i];seen[i]=1;for(let k=0;k<part.length;k++)for(const q of nb[part[k]])if(!seen[q]&&S[q][0]==f){seen[q]=1;part.push(q)}if(f<3&&part.length>best[f].length)best[f]=part}
+  best.forEach((P,f)=>{const e=flab[f];e.style.display=P.length>1?'':'none';if(P.length>1){e.setAttribute('x',(P.reduce((v,i)=>v+G[i][1],0)/P.length).toFixed(2));e.setAttribute('y',(P.reduce((v,i)=>v+G[i][2],0)/P.length).toFixed(2))}});
+
+  $('time').value=tt;
+  $('tnow').textContent=fmt(tt);
+  $('tsub').textContent=tt>=T1?'Latest game update':dur(T1-tt)+' before the latest update';
+  if(ph)ph.setAttribute('transform',`translate(${((tt-T0)/(T1-T0)*cw).toFixed(1)},0)`);
+
+  const prev=G.map((_,i)=>at(i,tt-1440)[0]),pc=[0,0,0,0,0];prev.forEach(f=>pc[f]++);const has24=tt-1440>=T0;
+  const show=[0,1,2,3,4].filter(f=>f<3||cnt[f]);
+  $('share').innerHTML=show.map(f=>`<i style="width:${(cnt[f]/N*100).toFixed(2)}%;background:${FC[f]}" title="${FN[f]}"></i>`).join('');
+  $('stand').innerHTML=show.map(f=>{const d=cnt[f]-pc[f];
+    return `<div class="row"><span class="nm" style="color:${f==UNK?'var(--dim)':FC[f]}">${FN[f]}</span><b>${cnt[f]}</b><span class="sub">${Math.round(cnt[f]/N*100)}% of ${N} castles${f<UNK?' · '+num(tot[f])+' commanders':''}${has24&&d?` · <span class="up">${d>0?'+'+d:'−'+(-d)}</span> in 24 h`:''}</span></div>`}).join('');
+
+  const card=$('card');
+  if(sel>=0&&sel<N){
+    const i=sel,[f,ac,since,c,str,k]=S[i],open=(D.castles[G[i][0]][2]||[]).length-nb[i].length,foes=nb[i].filter(q=>S[q][0]!=f&&S[q][0]!=UNK).length;
+    const tag=f==UNK?'<span class="tag muted">Holder not on record</span>':`<span class="tag" style="color:${FC[f]}">${FN[f]}</span>`;
+    const hist=ten[i].filter(r=>r[0]<=tt).slice().reverse();
+    card.innerHTML=`<h2 id="ct">Castle ${G[i][0]} ${tag}</h2><dl>
+      <dt>Holder</dt><dd>${ac<0?'<span class="muted">Not on record yet</span>':esc(D.accounts[ac]??'')}</dd>
+      <dt>Held for</dt><dd>${since==null?'<span class="muted">Unknown</span>':dur(tt-since)+' <span class="muted">since '+esc(fmt(since))+'</span>'}</dd>
+      <dt>Strength</dt><dd><span class="meter"><i style="width:${Math.round(str*100)}%"></i></span>${Math.round(str*100)}%</dd>
+      <dt>Commanders</dt><dd>${num(c)}</dd>
+      <dt>Position</dt><dd>${G[i][1]}, ${G[i][2]}</dd></dl>
+      <h3>Neighbours (${nb[i].length+open}${foes?', '+foes+' hostile':''}${open?', '+open+' unclaimed':''})</h3><ul>${nb[i].map(q=>{const s=S[q];return `<li><button class="li" data-p="${q}"><span class="dot" style="background:${FC[s[0]]}"></span><b>${G[q][0]}</b><span>${FN[s[0]]}</span>${s[0]!=f&&s[0]!=UNK?'<span class="tag" style="color:var(--K)">Hostile</span>':''}<span class="grow"></span><small>${Math.round(s[4]*100)}% · ${num(s[3])} commanders</small></button></li>`}).join('')||'<li class="muted">No claimed neighbours</li>'}</ul>
+      <h3>Holders on record</h3><ol id="hist">${hist.map(r=>`<li><span style="color:${FC[r[1]]};font-weight:700">${FN[r[1]]}</span><span>${esc(D.accounts[r[2]]??'')}</span><small>from ${esc(fmt(r[0]))}</small></li>`).join('')||'<li class="muted">No captures on record yet</li>'}</ol>`;
+    const sl=$('sl');sl.textContent='Castle '+G[i][0];sl.setAttribute('x',G[i][1]+.9);sl.setAttribute('y',G[i][2]+.3);
+  }else{card.innerHTML='<h2 id="ct">Castle</h2><p class="muted">Click a castle on the map, or find one above.</p>';$('sl').textContent=''}
+
+  let lo=0,hi=ev.length;while(lo<hi){const m=lo+hi>>1;if(ev[m][0]<=tt)lo=m+1;else hi=m}
+  if(lo!=feedKey){feedKey=lo;
+    $('feed').innerHTML=ev.slice(Math.max(0,lo-8),lo).reverse().map(([et,q,fr,to,ac])=>`<li><button class="li" data-p="${q}"><span><span style="color:${FC[to]};font-weight:700">${FN[to]}</span> took castle ${G[q][0]}${fr==UNK?'':fr==to?' from its own faction':' from '+FN[fr]}</span><small class="grow">${esc(fmt(et))} · ${esc(D.accounts[ac]??'')}</small></button></li>`).join('')||'<li class="muted">No captures on record before this time.</li>'}
+};
+const draw=force=>{if(!D)return;const k=Math.floor(t/15);if(force||k!==shown){shown=k;view()}};
+const select=i=>{sel=i;$('qr').textContent='';draw(true)};
+const seek=v=>{t=Math.max(T0,Math.min(T1,v));draw()};
+
+// territory chart: castles held by each faction, stacked
+const chart=$('chart');
+const drawChart=()=>{
+  if(!D)return;cw=chart.clientWidth;const chh=140,base=chh-22,P=160,X=k=>(k/P*cw).toFixed(1),Y=v=>(base-v/N*base).toFixed(1);
+  const rows=[];for(let k=0;k<=P;k++){const tt=T0+(T1-T0)*k/P,c=[0,0,0,0,0];for(let i=0;i<N;i++)c[at(i,tt)[0]]++;rows.push(c)}
+  const st=rows.map(()=>0);let out='';
+  [0,1,2,3,4].forEach(f=>{const top=[],bot=[];rows.forEach((c,k)=>{bot.push(X(k)+','+Y(st[k]));st[k]+=c[f];top.push(X(k)+','+Y(st[k]))});
+    out+=`<path style="fill:${FC[f]}" opacity=".9" d="M${top.join('L')}L${bot.reverse().join('L')}Z"/>`});
+  out+=`<text x="0" y="${chh-4}">${fmtD(T0)}</text><text x="${cw}" y="${chh-4}" text-anchor="end">${fmtD(T1)}</text><line id="ph" x1="0" x2="0" y1="0" y2="${base}"/>`;
+  chart.setAttribute('viewBox',`0 0 ${cw} ${chh}`);chart.innerHTML=out;ph=$('ph');draw(true)};
+const cro=new ResizeObserver(drawChart);cro.observe(chart);
+const chartSeek=e=>{const r=chart.getBoundingClientRect();seek(T0+(e.clientX-r.left)/r.width*(T1-T0))};
+chart.onpointerdown=e=>{chart.setPointerCapture(e.pointerId);chartSeek(e)};
+chart.onpointermove=e=>{if(e.buttons)chartSeek(e)};
+
+// playback
+$('spd').innerHTML=SP.map(([v,l])=>`<button data-v="${v}" aria-pressed="false">${l}</button>`).join('');
+const setSpd=v=>{spd=v;for(const b of $('spd').children)b.setAttribute('aria-pressed',+b.dataset.v==v)};
+const tick=now=>{if(!playing)return;t=Math.min(T1,t+Math.min(.1,(now-last)/1000)*spd);last=now;draw();if(t>=T1)setPlay(false);else requestAnimationFrame(tick)};
+const setPlay=v=>{playing=v&&!!D;if(playing&&t>=T1)t=T0;$('play').textContent=playing?'Pause':'Play';$('play').setAttribute('aria-pressed',playing);if(playing){last=performance.now();requestAnimationFrame(tick)}};
+const setMode=m=>{let hint=VH[m];if(m=='con'&&!(gl||=initGL())){m='net';hint='Conquest needs WebGL 2, which this browser doesn’t offer.';$('views').querySelector('[data-m=con]').disabled=true}
+  if(m!=mode)vis=[];mode=m;$('map').classList.toggle('net',m=='net');cv.classList.toggle('on',m=='con');$('vh').textContent=hint;for(const b of $('views').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.m==m);draw(true)};
+
+const load=async id=>{
+  if(!(id in {sc:1,hc:1,ssf:1,hcssf:1}))id='sc';
+  league=id;$('league').value=id;setPlay(false);const my=++loadNo;
+  $('status').textContent='Loading…';if(!D)$('msg').textContent='Loading the war map…';
+  try{const r=await fetch('data/'+id+'.json',{cache:'no-cache'});if(!r.ok)throw new Error(r.status);const d=await r.json();if(my!==loadNo)return;D=d;build()}
+  catch(e){if(my!==loadNo)return;$('status').textContent='Couldn’t load this league. Try again in a moment.';if(!D)$('msg').textContent='The war map data didn’t load.'}
+};
+
+$('league').onchange=e=>{location.hash=e.target.value};
+addEventListener('hashchange',()=>load(location.hash.slice(1)));
+$('views').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)};
+$('play').onclick=()=>setPlay(!playing);
+$('back').onclick=()=>seek(t-1440);
+$('fwd').onclick=()=>seek(t+1440);
+$('time').oninput=e=>seek(+e.target.value);
+$('spd').onclick=e=>{const b=e.target.closest('button');if(b)setSpd(+b.dataset.v)};
+for(const id of ['feed','card','qr'])$(id).onclick=e=>{const b=e.target.closest('button[data-p]');if(b){select(+b.dataset.p);if(id=='qr')$('q').value=''}};
+
+// search by castle number or current holder's account
+$('q').oninput=e=>{
+  const v=e.target.value.trim().toLowerCase().replace(/^#/,'');if(!v||!D){$('qr').textContent='';return}
+  const hits=[];for(let i=0;i<N&&hits.length<6;i++){const s=at(i,t),acc=s[1]<0?'':String(D.accounts[s[1]]??'');if(String(G[i][0])===v||acc.toLowerCase().includes(v))hits.push([i,s,acc])}
+  $('qr').innerHTML=hits.map(([i,s,acc])=>`<li><button class="li" data-p="${i}"><span class="dot" style="background:${FC[s[0]]}"></span><b>Castle ${G[i][0]}</b><small>${esc(acc||FN[UNK])}</small></button></li>`).join('')||'<li class="muted">No castle or account matches.</li>'};
+$('q').onkeydown=e=>{if(e.key=='Enter'){const b=$('qr').querySelector('button');if(b){select(+b.dataset.p);e.target.value=''}}};
+
+document.addEventListener('keydown',e=>{if(e.target!=document.body)return;
+  if(e.key==' '){e.preventDefault();setPlay(!playing)}else if(e.key=='ArrowLeft')seek(t-60);else if(e.key=='ArrowRight')seek(t+60)});
+
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({league,t:Math.round(t),mode,sel:sel>=0&&G[sel]?G[sel][0]:null,spd}));
+const start=d=>{d=d||{};boot={t:d.t,sel:d.sel};
+  setSpd(SP.some(x=>x[0]===d.spd)?d.spd:1440);setMode(d.mode in VH?d.mode:'con');
+  load(location.hash.slice(1)||(typeof d.league=='string'?d.league:'sc'))};
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
